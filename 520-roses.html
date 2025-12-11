@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>520 Roses 💖</title>
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: sans-serif;
+    background: linear-gradient(120deg,#111217,#2b0f16);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .container {
+    width: 90%;
+    max-width: 800px;
+    height: 85%; /* reduced from 90% */
+    background: rgba(255,255,255,0.01);
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 10px;
+  }
+  .message {
+    text-align: center;
+    color: #ffeef2;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.5);
+    z-index: 2;
+    position: relative;
+  }
+  .message h1 {
+    font-size: 24px; /* slightly smaller */
+    margin: 0;
+  }
+  .message p {
+    font-size: 14px;
+    margin-top: 5px;
+    color: #ffdce6;
+  }
+  .roses {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 18px); /* slightly smaller */
+    justify-content: center;
+    gap: 2px;
+    width: 100%;
+    margin-top: 10px;
+    flex-wrap: wrap;
+    overflow: hidden; /* prevent scrolling */
+    height: 65%; /* reduced from 70% */
+    position: relative;
+    z-index: 1;
+  }
+  .rose {
+    font-size: 18px; /* slightly smaller */
+    animation: popIn 0.7s forwards, floatY linear infinite;
+    opacity: 0;
+  }
+  @keyframes popIn{
+    0%{opacity:0; transform:translateY(10px) scale(0.8) rotate(-8deg);}
+    60%{opacity:1; transform:translateY(-4px) scale(1.08) rotate(6deg);}
+    100%{opacity:1; transform:translateY(0) scale(1) rotate(0);}
+  }
+  @keyframes floatY{
+    0%{ transform: translateY(0);}
+    50%{ transform: translateY(-4px);}
+    100%{ transform: translateY(0);}
+  }
+  button {
+    position: absolute;
+    bottom: 10px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.05);
+    color: #ffeef2;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  #replay { left: 10px; }
+  #heart { right: 10px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="message">
+    <h1>I love you so much babuu  💖 I miss you  very very muchhh bubu 😘 mere taraf se aapko dher saari pucchii </h1>
+    <p>520 red roses, just for you 🌹</p>
+  </div>
+  <div class="roses" id="roses"></div>
+  <button id="replay">Replay</button>
+  <button id="heart">Heart Layout</button>
+</div>
+
+<script>
+const COUNT = 520;
+const rosesContainer = document.getElementById('roses');
+let roseEls = [];
+let heartLayout = false;
+
+// create rose element
+function createRose(i){
+  const span = document.createElement('span');
+  span.className = 'rose';
+  span.textContent = '🌹';
+  const s = (Math.random()*0.5)+0.9;
+  const r = (Math.random()*30)-15;
+  span.style.transform = `scale(${s}) rotate(${r}deg)`;
+  const delay = Math.random()*0.9 + (i*0.001);
+  span.style.animationDelay = `${delay}s`;
+  return span;
+}
+
+// populate roses
+function populate(){
+  rosesContainer.innerHTML = '';
+  roseEls = [];
+  for(let i=0;i<COUNT;i++){
+    const r = createRose(i);
+    rosesContainer.appendChild(r);
+    roseEls.push(r);
+  }
+}
+
+// replay animation
+function replay(){
+  roseEls.forEach((el,i)=>{
+    el.style.animation = 'none';
+    void el.offsetWidth; // reflow
+    const delay = Math.random()*0.9 + (i*0.001);
+    el.style.animation = `popIn 0.7s forwards ${delay}s, floatY ${5+Math.random()*5}s ease-in-out ${delay}s infinite`;
+  });
+}
+
+// heart layout
+function toggleHeart(){
+  heartLayout = !heartLayout;
+  const W = rosesContainer.clientWidth;
+  const H = rosesContainer.clientHeight;
+  const msgHeight = document.querySelector('.message').offsetHeight;
+
+  if(heartLayout){
+    roseEls.forEach((el,i)=>{
+      const t = Math.PI * (i/COUNT) * 2;
+      const x = 16*Math.pow(Math.sin(t),3);
+      const y = 13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
+
+      // normalize coordinates
+      const nx = ((x+17)/34)*W;
+      const ny = ((-y+13)/26)*(H - msgHeight) + msgHeight; // push down to avoid message
+      el.style.position = 'absolute';
+      el.style.left = `${nx}px`;
+      el.style.top = `${ny}px`;
+    });
+  } else{
+    roseEls.forEach(el=>{
+      el.style.position = '';
+      el.style.left = '';
+      el.style.top = '';
+    });
+  }
+  replay();
+}
+
+// init
+populate();
+setTimeout(replay,200);
+
+// event listeners
+document.getElementById('replay').addEventListener('click', replay);
+document.getElementById('heart').addEventListener('click', toggleHeart);
+</script>
+
+</body>
+</html>
